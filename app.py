@@ -1,8 +1,9 @@
-"""Auronix learningAI V4.2 (Verified Final Build + Strict Hinglish Enforcement)"""
+"""Auronix learningAI V4.3 (NCERT Diagram Decoder + 15-Yr PYQ Bank + Live AI Mentor Test)"""
 import json
 import os
 import re
 import html
+import random
 import urllib.request
 from io import BytesIO
 import streamlit as st
@@ -33,7 +34,7 @@ try:
 except Exception:
     REPORTLAB_OK = False
 
-st.set_page_config(page_title="Auronix learningAI V4.2", page_icon="🦁", layout="centered")
+st.set_page_config(page_title="Auronix learningAI V4.3", page_icon="🦁", layout="centered")
 
 def get_secret(name: str) -> str:
     try:
@@ -45,7 +46,7 @@ GEMINI_API_KEY = get_secret("GEMINI_API_KEY")
 GROQ_API_KEY = get_secret("GROQ_API_KEY")
 
 # ==========================================
-# 🌐 STRICT LANGUAGE ENFORCEMENT RULE (ONLY NEW ADDITION)
+# 🌐 STRICT LANGUAGE ENFORCEMENT RULE
 # ==========================================
 def get_language_rule(lang_choice: str) -> str:
     if "Hinglish" in lang_choice:
@@ -62,7 +63,7 @@ def get_language_rule(lang_choice: str) -> str:
     )
 
 # ==========================================
-# 🎨 CLEAN, SERIOUS EXAM-GRADE UI & HEADINGS CSS
+# 🎨 CLEAN, SERIOUS EXAM-GRADE UI & MENTOR CARD CSS
 # ==========================================
 st.markdown("""
 <style>
@@ -94,16 +95,66 @@ div.stButton>button, div.stDownloadButton>button, div.stFormSubmitButton>button 
     color: #38BDF8 !important;
     margin-top: 1rem !important;
 }
+
+/* 💬 LIVE AI MENTOR POP-UP CARDS */
+.mentor-card-ok {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(5, 150, 105, 0.06));
+    border-left: 5px solid #10B981;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 12px 0;
+}
+.mentor-card-err {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.16), rgba(220, 38, 38, 0.06));
+    border-left: 5px solid #EF4444;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 12px 0;
+}
+.q-box {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 165, 0, 0.28);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
 </style>
 """, unsafe_allow_html=True)
 
 st.markdown("""
 <div class="auronix-hero">
   <div class="auronix-title">🦁 Auronix learningAI</div>
-  <p style="color:#B0B8C4;font-size:15px;margin:8px 0 0">Serious Topper Notes · Real 15-Yr PYQs · YouTube Lecture Distiller · As-It-Is Calligraphy Export</p>
-  <div class="auronix-badge">⚡ V4.2 Verified Engine · Boards · JEE Main & Adv · NEET</div>
+  <p style="color:#B0B8C4;font-size:15px;margin:8px 0 0">NCERT Diagram Decoder · True 15-Yr PYQ Bank · Live AI Mentor Test · Calligraphy Export</p>
+  <div class="auronix-badge">⚡ V4.3 Verified Engine · Boards · JEE Main & Adv · NEET</div>
 </div>
 """, unsafe_allow_html=True)
+
+# ==========================================
+# 💬 LIVE AI MENTOR REACTIONS BANK
+# ==========================================
+CORRECT_REACTIONS_HINGLISH = [
+    "🔥 Shabash mere sher! Bilkul exact NCERT line pakdi hai — chal ab agla dekh, isse bhi uda dega!",
+    "🎯 Ekdum solid! Topper-level accuracy hai — aise hi streak bana kar rakh!",
+    "⚡ Wah bhai wah! Examiner ka trap fail kar diya tune — next question par aa ja!",
+    "🦁 Boom! Concept bilkul crystal clear hai — chalo agle question ko bhi todte hain!",
+    "🏆 Zabardast! Bilkul ranker wali soch hai — chal next par badh!"
+]
+WRONG_REACTIONS_HINGLISH = [
+    "⚠️ Ruk ja bhai, yahan examiner ne chhota sa trap lagaya tha! Koi baat nahi, abhi concept lock kar le:",
+    "🧠 Yahan thoda sa slip ho gaya mere sher — neeche sahi logic dekh le, exam mein dobara galti nahi hogi!",
+    "📌 Good try! Par NCERT/PYQ ka exact rule thoda alag hai — dhyan se solution padh le:"
+]
+CORRECT_REACTIONS_ENG = [
+    "🔥 Spot on! Exact conceptual precision — keep this momentum going!",
+    "🎯 Brilliant! You dodged the examiner's trap cleanly — onto the next one!",
+    "⚡ Topper-level accuracy! Let's crush the next question!"
+]
+WRONG_REACTIONS_ENG = [
+    "⚠️ Close call! The examiner set a classic trap here — lock in the exact logic below:",
+    "🧠 Slight slip — review the step-by-step concept below so you never miss this in the exam:"
+]
 
 # ==========================================
 # 🎬 3-LAYER YOUTUBE LECTURE EXTRACTOR
@@ -161,7 +212,7 @@ def extract_youtube_lecture(yt_url: str, manual_notes_paste: str = ""):
     return "\n\n".join(parts), status_msg, None
 
 # ==========================================
-# 🧹 MATH & MATH-SAFE CALLIGRAPHY EXPORT ENGINE
+# 🧹 MATH & CALLIGRAPHY EXPORT ENGINE
 # ==========================================
 def clean_math_formatting(text: str) -> str:
     if not text:
@@ -244,7 +295,6 @@ def build_clean_pdf(markdown_text: str, exam_title: str) -> bytes:
     return buffer.getvalue()
 
 def build_as_it_is_calligraphy_html(markdown_text: str, exam_title: str) -> bytes:
-    """Math-safe As-It-Is Calligraphy HTML/PDF sheet (protects LaTeX from marked.js)."""
     safe_title = html.escape(exam_title)
     md_json = json.dumps(markdown_text)
     html_doc = f"""<!DOCTYPE html>
@@ -262,104 +312,32 @@ def build_as_it_is_calligraphy_html(markdown_text: str, exam_title: str) -> byte
 <style>
   body {{
     font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-    background: #FFFDF8;
-    color: #1E293B;
-    max-width: 860px;
-    margin: 0 auto;
-    padding: 36px 28px 60px;
-    line-height: 1.75;
-    font-size: 15.5px;
+    background: #FFFDF8; color: #1E293B; max-width: 860px; margin: 0 auto;
+    padding: 36px 28px 60px; line-height: 1.75; font-size: 15.5px;
   }}
   .top-bar {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: linear-gradient(135deg, #FFF7ED, #FEF3C7);
-    border: 1px solid #F59E0B;
-    border-radius: 14px;
-    padding: 14px 20px;
-    margin-bottom: 28px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(135deg, #FFF7ED, #FEF3C7); border: 1px solid #F59E0B;
+    border-radius: 14px; padding: 14px 20px; margin-bottom: 28px;
   }}
-  .brand {{
-    font-family: 'Playfair Display', serif;
-    font-size: 22px;
-    font-weight: 900;
-    color: #B45309;
-  }}
+  .brand {{ font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; color: #B45309; }}
   .sub-brand {{ font-size: 12.5px; color: #78350F; font-weight: 600; }}
   .print-btn {{
-    background: linear-gradient(90deg, #F59E0B, #EA580C);
-    color: #fff;
-    border: none;
-    padding: 10px 18px;
-    border-radius: 10px;
-    font-weight: 700;
-    cursor: pointer;
-    font-size: 14px;
+    background: linear-gradient(90deg, #F59E0B, #EA580C); color: #fff; border: none;
+    padding: 10px 18px; border-radius: 10px; font-weight: 700; cursor: pointer; font-size: 14px;
   }}
-  h1 {{
-    font-family: 'Playfair Display', serif;
-    font-size: 2rem;
-    color: #9A3412;
-    border-bottom: 2.5px solid #F59E0B;
-    padding-bottom: 8px;
-    margin-top: 28px;
-  }}
-  h2 {{
-    font-family: 'Playfair Display', serif;
-    font-size: 1.55rem;
-    color: #C2410C;
-    margin-top: 26px;
-  }}
-  h3 {{
-    font-size: 1.2rem;
-    color: #0369A1;
-    font-weight: 700;
-    margin-top: 18px;
-  }}
-  table {{
-    width: 100%;
-    border-collapse: collapse;
-    margin: 18px 0;
-    font-size: 14.5px;
-  }}
-  th, td {{
-    border: 1px solid #CBD5E1;
-    padding: 10px 12px;
-    text-align: left;
-  }}
-  th {{
-    background: #FEF3C7;
-    color: #92400E;
-    font-weight: 700;
-  }}
+  h1 {{ font-family: 'Playfair Display', serif; font-size: 2rem; color: #9A3412; border-bottom: 2.5px solid #F59E0B; padding-bottom: 8px; margin-top: 28px; }}
+  h2 {{ font-family: 'Playfair Display', serif; font-size: 1.55rem; color: #C2410C; margin-top: 26px; }}
+  h3 {{ font-size: 1.2rem; color: #0369A1; font-weight: 700; margin-top: 18px; }}
+  table {{ width: 100%; border-collapse: collapse; margin: 18px 0; font-size: 14.5px; }}
+  th, td {{ border: 1px solid #CBD5E1; padding: 10px 12px; text-align: left; }}
+  th {{ background: #FEF3C7; color: #92400E; font-weight: 700; }}
   tr:nth-child(even) {{ background: #F8FAFC; }}
-  blockquote {{
-    border-left: 4px solid #F59E0B;
-    background: #FFFBEB;
-    padding: 10px 16px;
-    margin: 14px 0;
-    border-radius: 0 10px 10px 0;
-  }}
-  code {{
-    background: #F1F5F9;
-    padding: 2px 6px;
-    border-radius: 5px;
-    font-size: 13.5px;
-  }}
-  pre {{
-    background: #0F172A;
-    color: #F8FAFC;
-    padding: 14px;
-    border-radius: 10px;
-    overflow-x: auto;
-  }}
+  blockquote {{ border-left: 4px solid #F59E0B; background: #FFFBEB; padding: 10px 16px; margin: 14px 0; border-radius: 0 10px 10px 0; }}
+  code {{ background: #F1F5F9; padding: 2px 6px; border-radius: 5px; font-size: 13.5px; }}
+  pre {{ background: #0F172A; color: #F8FAFC; padding: 14px; border-radius: 10px; overflow-x: auto; }}
   pre code {{ background: transparent; color: inherit; }}
-  @media print {{
-    .print-btn {{ display: none !important; }}
-    body {{ padding: 10px; background: #fff; }}
-    .top-bar {{ border: 1px solid #D97706; }}
-  }}
+  @media print {{ .print-btn {{ display: none !important; }} body {{ padding: 10px; background: #fff; }} }}
 </style>
 </head>
 <body>
@@ -376,24 +354,17 @@ def build_as_it_is_calligraphy_html(markdown_text: str, exam_title: str) -> byte
       const rawMd = {md_json};
       const mathStore = [];
       let protectedMd = rawMd.replace(/\\$\\$([\\s\\S]+?)\\$\\$/g, function(m) {{
-        mathStore.push(m);
-        return "AURONIXMATHBLOCK" + (mathStore.length - 1) + "END";
+        mathStore.push(m); return "AURONIXMATHBLOCK" + (mathStore.length - 1) + "END";
       }});
       protectedMd = protectedMd.replace(/\\$([^\\$\\n]+?)\\$/g, function(m) {{
-        mathStore.push(m);
-        return "AURONIXMATHINLINE" + (mathStore.length - 1) + "END";
+        mathStore.push(m); return "AURONIXMATHINLINE" + (mathStore.length - 1) + "END";
       }});
       let htmlOut = marked.parse(protectedMd);
-      htmlOut = htmlOut.replace(/AURONIXMATH(?:BLOCK|INLINE)(\\d+)END/g, function(_, i) {{
-        return mathStore[Number(i)];
-      }});
+      htmlOut = htmlOut.replace(/AURONIXMATH(?:BLOCK|INLINE)(\\d+)END/g, function(_, i) {{ return mathStore[Number(i)]; }});
       const container = document.getElementById("content");
       container.innerHTML = htmlOut;
       renderMathInElement(container, {{
-        delimiters: [
-          {{left: "$$", right: "$$", display: true}},
-          {{left: "$", right: "$", display: false}}
-        ],
+        delimiters: [{{left: "$$", right: "$$", display: true}}, {{left: "$", right: "$", display: false}}],
         throwOnError: false
       }});
     }});
@@ -403,12 +374,12 @@ def build_as_it_is_calligraphy_html(markdown_text: str, exam_title: str) -> byte
     return html_doc.encode("utf-8")
 
 # ==========================================
-# 🧠 SMART RADAR ENGINE (HIGH-CONTEXT + UPDATED BACKUP)
+# 🧠 SMART RADAR ENGINE (GROQ + GEMINI FALLBACK)
 # ==========================================
 def generate_ai(prompt: str, json_mode: bool = False, temperature: float = 0.2, max_tokens: int = 8192):
     errors = []
     sys_msg = (
-        "You are Auronix learningAI, India's premier Board, JEE Advanced, and NEET ranker-producing educator. "
+        "You are Auronix learningAI V4.3, India's premier Board, JEE Advanced, and NEET ranker-producing educator. "
         "Maintain an authoritative, serious, topper-handbook tone. Never truncate or leave sections incomplete. "
         "Strictly follow the user's requested language rule (Hinglish vs English). "
         "Use $ for inline math and $$ for block math. NEVER use \\( or \\) or \\[ or \\]."
@@ -419,35 +390,26 @@ def generate_ai(prompt: str, json_mode: bool = False, temperature: float = 0.2, 
             client = Groq(api_key=GROQ_API_KEY)
             live_models = client.models.list().data
             skip_words = ("guard", "whisper", "tts", "audio", "embed", "vision")
-            valid_chat_models = [
-                m.id for m in live_models
-                if not any(w in m.id.lower() for w in skip_words)
-            ]
+            valid_chat_models = [m.id for m in live_models if not any(w in m.id.lower() for w in skip_words)]
             preferred = [m for m in valid_chat_models if any(k in m.lower() for k in ("llama-3.3", "70b", "qwen"))]
             others = [m for m in valid_chat_models if m not in preferred]
             ordered_models = preferred + others
 
-            if ordered_models:
-                for model_id in ordered_models:
-                    try:
-                        kwargs = {
-                            "model": model_id,
-                            "messages": [
-                                {"role": "system", "content": sys_msg},
-                                {"role": "user", "content": prompt}
-                            ],
-                            "temperature": temperature,
-                            "max_tokens": max_tokens
-                        }
-                        if json_mode:
-                            kwargs["response_format"] = {"type": "json_object"}
-                        res = client.chat.completions.create(**kwargs)
-                        return res.choices[0].message.content, None
-                    except Exception as e:
-                        errors.append(f"Groq {model_id}: {str(e)}")
-                        continue
-            else:
-                errors.append("Groq: No valid chat models.")
+            for model_id in ordered_models:
+                try:
+                    kwargs = {
+                        "model": model_id,
+                        "messages": [{"role": "system", "content": sys_msg}, {"role": "user", "content": prompt}],
+                        "temperature": temperature,
+                        "max_tokens": max_tokens
+                    }
+                    if json_mode:
+                        kwargs["response_format"] = {"type": "json_object"}
+                    res = client.chat.completions.create(**kwargs)
+                    return res.choices[0].message.content, None
+                except Exception as e:
+                    errors.append(f"Groq {model_id}: {str(e)}")
+                    continue
         except Exception as e:
             errors.append(f"Groq API Error: {str(e)}")
 
@@ -481,11 +443,11 @@ def generate_ai(prompt: str, json_mode: bool = False, temperature: float = 0.2, 
 EXAM_RIGOR_MAP = {
     "🏫 Class 11/12 Boards (CBSE / State)": (
         "STRICT CLASS 11/12 BOARD TOPPER STANDARD: Formal NCERT definitions, exact board-exam keywords, "
-        "complete step-by-step derivations, SI units, and clear diagram descriptions."
+        "complete step-by-step derivations, SI units, and clear NCERT diagram labelings."
     ),
     "🩺 NEET (Pure NCERT + 15-Yr PYQ Radar)": (
         "PURE NEET NCERT + 15-YEAR PYQ SCANNER MODE (ZERO OUT-OF-NCERT FLUFF): Extract ONLY exact NCERT lines, "
-        "NCERT tables, scientist names, dates, exceptions, and real last-15-year NEET/AIPMT PYQ hotspots. "
+        "NCERT figures/diagrams with every label, NCERT tables, scientist names + years, exceptions, and real last-15-year NEET/AIPMT PYQ hotspots. "
         "Highlight exact NCERT trap words ('only', 'always', 'all', 'except')."
     ),
     "⚙️ JEE Main (NCERT + PYQ Tricks & Speed)": (
@@ -503,9 +465,20 @@ EXAM_RIGOR_MAP = {
 # ==========================================
 DEFAULTS = {
     "study_notes": "",
+    "audit_addon": "",
+    "pyq_bank_output": "",
     "topic_context": "",
     "quiz_data": None,
-    "quiz_submitted": False,
+    "quiz_idx": 0,
+    "quiz_checked": False,
+    "quiz_chosen": None,
+    "quiz_reaction": "",
+    "quiz_is_right": False,
+    "quiz_score": 0,
+    "quiz_correct": 0,
+    "quiz_wrong": 0,
+    "quiz_streak": 0,
+    "quiz_finished": False,
     "qa_output": "",
     "flashcards": [],
     "doubt_answer": "",
@@ -516,6 +489,19 @@ DEFAULTS = {
 for k, v in DEFAULTS.items():
     if k not in st.session_state:
         st.session_state[k] = v
+
+def reset_live_quiz():
+    st.session_state.quiz_data = None
+    st.session_state.quiz_idx = 0
+    st.session_state.quiz_checked = False
+    st.session_state.quiz_chosen = None
+    st.session_state.quiz_reaction = ""
+    st.session_state.quiz_is_right = False
+    st.session_state.quiz_score = 0
+    st.session_state.quiz_correct = 0
+    st.session_state.quiz_wrong = 0
+    st.session_state.quiz_streak = 0
+    st.session_state.quiz_finished = False
 
 # ==========================================
 # 🎓 STEP 1: EXAM & STYLE CONTROL PANEL
@@ -552,7 +538,7 @@ with c3:
     output_type = st.selectbox(
         "3️⃣ What do you want?",
         [
-            "📚 Crisp 6-Step Topper Notes",
+            "📚 Crisp 7-Step Topper Notes (With NCERT Diagrams)",
             "⚡ Complete Formula, Reactions & Trick Sheet",
             "📖 Zero-to-Hero Deep Explanation"
         ]
@@ -569,7 +555,7 @@ with c4:
 effective_exam_label = f"{target_exam} [{board_stream}]" if board_stream else target_exam
 
 # ==========================================
-# 📝 STEP 2: 3-FIELD TOPIC INPUT OR 3-LAYER YOUTUBE EXTRACTOR
+# 📝 STEP 2: TOPIC INPUT OR YOUTUBE EXTRACTOR
 # ==========================================
 st.divider()
 st.markdown("### 📝 Step 2: Enter Structured Topic or YouTube Lecture")
@@ -583,14 +569,14 @@ if mode == "📝 Structured Topic Input":
     with t1:
         student_class = st.selectbox("🎓 Class", ["Class 11", "Class 12", "Dropper (11th + 12th)"])
     with t2:
-        chapter_name = st.text_input("📖 Chapter Name (Required)", placeholder="e.g., Rotational Motion / Cell: The Unit of Life")
-    specific_topic = st.text_input("🎯 Specific Topic (Optional — leave blank for full chapter)", placeholder="e.g., Moment of Inertia / Mitochondria & Plastids")
+        chapter_name = st.text_input("📖 Chapter Name (Required)", placeholder="e.g., Cell: The Unit of Life / Rotational Motion")
+    specific_topic = st.text_input("🎯 Specific Topic (Optional — leave blank for full chapter)", placeholder="e.g., Mitochondria & Plastids / Moment of Inertia")
 
-    if st.button("✨ Generate Complete 6-Step Topper Notes", use_container_width=True):
+    if st.button("✨ Generate Complete NCERT + Diagram Topper Notes", use_container_width=True):
         if not chapter_name.strip():
             st.warning("⚠️ Please enter the Chapter Name first!")
         else:
-            topic_part = f" | Specific Topic: {specific_topic.strip()}" if specific_topic.strip() else " | Scope: Complete Chapter"
+            topic_part = f" | Specific Topic: {specific_topic.strip()}" if specific_topic.strip() else " | Scope: Complete Chapter (ZERO-SKIP NCERT COVERAGE)"
             source_text = f"Class: {student_class} | Chapter: {chapter_name.strip()}{topic_part}"
 
 elif mode == "🔗 YouTube Lecture Link":
@@ -613,15 +599,13 @@ elif mode == "🔗 YouTube Lecture Link":
                 source_text = extracted
 
 # ==========================================
-# 🧠 ZERO-TRUNCATION 6-STEP TOPPER NOTE GENERATOR
+# 🧠 ZERO-SKIP 7-STEP TOPPER NOTE GENERATOR (WITH NCERT DIAGRAM DECODER)
 # ==========================================
 if source_text:
-    for state_key in list(st.session_state.keys()):
-        if state_key.startswith("auronix_q_"):
-            del st.session_state[state_key]
-    st.session_state.quiz_data = None
+    reset_live_quiz()
+    st.session_state.audit_addon = ""
+    st.session_state.pyq_bank_output = ""
     st.session_state.qa_output = ""
-    st.session_state.quiz_submitted = False
     st.session_state.flashcards = []
     st.session_state.doubt_answer = ""
     st.session_state.selected_exam = effective_exam_label
@@ -633,33 +617,16 @@ if source_text:
     if board_stream:
         rigor_instruction += f" | BOARD TRACK ALIGNMENT: Strictly align examples, traps, and PYQs with {board_stream}."
 
-    if "NEET" in effective_exam_label:
-        pyq_mandatory_rule = (
-            "MANDATORY 15-YEAR NEET PYQ BANK: In Section 5, include **5 to 7 actual, most-repeated Last 15 Years NEET / AIPMT PYQ Questions** "
-            "from this exact chapter/topic with Year tags (`[NEET 2023]`, `[NEET 2020]`, `[AIPMT 2015]`), "
-            "followed by the exact NCERT-based Answer & 1-line Trap/Trick."
-        )
-    elif "JEE" in effective_exam_label:
-        pyq_mandatory_rule = (
-            "MANDATORY JEE PYQ BANK: In Section 5, include **5 high-yield JEE Main / Advanced PYQ Questions** "
-            "from this exact chapter/topic with Year tags (`[JEE Main 2023]`, `[JEE Adv 2019]`), "
-            "followed by the crisp Formula/Approach & Final Answer."
-        )
-    else:
-        pyq_mandatory_rule = (
-            "MANDATORY CBSE BOARD PYQ BANK: In Section 5, include **5 most-repeated CBSE Class 11/12 Board Previous Year Questions** "
-            "(1-Mark, 2-Mark, 3-Mark/5-Mark) with Marking Scheme key points."
-        )
-
     yt_extra_rule = (
         "YOUTUBE LECTURE RULE: Distill the teacher's lecture into ultra-crisp, structured topper notes—cut out filler talk and repetition, keeping ONLY core concepts, formulas, tricks, and exam points."
         if is_youtube_mode else ""
     )
 
     prompt = f"""
-You are Auronix learningAI V4.2, India's premier ranker-producing educator.
+You are Auronix learningAI V4.3, India's premier ranker-producing educator.
 Write SERIOUS, EXAM-GRADE, TOPPER-HANDBOOK NOTES (no childish jokes or casual filler).
-CRITICAL COMPLETION RULE: You MUST complete ALL 6 SECTIONS cleanly from Section 1 through Section 6 without cutting off mid-sentence! Keep explanations dense, crisp, and high-yield so every single section finishes completely.
+CRITICAL COMPLETION RULE: You MUST complete ALL 7 SECTIONS cleanly from Section 1 through Section 7 without cutting off mid-sentence!
+ZERO-SKIP NCERT RULE: Do NOT skip any NCERT sub-heading, scientist name + year, numerical value/size, exception, or official NCERT Figure/Diagram.
 
 {lang_rule}
 
@@ -674,42 +641,48 @@ MANDATORY EXAM RIGOR:
 {rigor_instruction}
 {yt_extra_rule}
 
-STRICT 6-STEP TOPPER NOTES ARCHITECTURE (COMPLETE ALL 6 SECTIONS):
+STRICT 7-STEP TOPPER NOTES ARCHITECTURE (COMPLETE ALL 7 SECTIONS):
 # [Main Chapter / Topic Title]
 
 ## 1. 📌 Introduction & Chapter Roadmap
 - Crisp 3-line exam weightage & scope overview + bulleted roadmap of exact sub-topics covered below.
 
-## 2. 🧠 Core Concepts (Topic-by-Topic Breakdown)
-- Cover every core sub-topic under clear `###` headings.
+## 2. 🧠 Core Concepts (Zero-Skip Topic-by-Topic Breakdown)
+- Cover EVERY NCERT sub-topic under clear `###` headings.
 - For EVERY sub-topic provide:
-  - **Definition / Principle & Formula:** Exact exam-ready statement and equations (`$` inline, `$$` block).
-  - **💡 Logical Real-World Application:** A 100% scientifically accurate real-world physical/biological example (strictly serious & logical).
+  - **Definition / Principle & Formula:** Exact NCERT/exam-ready statement, scientist names + years, values, and equations (`$` inline, `$$` block).
+  - **💡 Logical Real-World Application:** A 100% scientifically accurate real-world physical/biological example.
   - **✍️ Solved Example:** A crisp exam-relevant numerical or conceptual example with step-by-step solution.
 
-## 3. 📊 Comparison Tables & Process Flowcharts
+## 3. 🖼️ NCERT Diagram & Figure Decoder (MANDATORY!)
+- Decode ALL important official NCERT Figures/Diagrams from this chapter/topic!
+- For EACH Figure include:
+  - **Figure Name & Structure Map:** Clean labeled Arrow/ASCII breakdown of EVERY NCERT label (e.g., `Outer Membrane ➔ Intermembrane Space ➔ Inner Membrane (Cristae) ➔ Matrix (70S Ribosome + Circular DNA)`).
+  - **🎯 Hidden Diagram Questions:** Exact label-based or structural trap questions asked directly from this diagram in {effective_exam_label}.
+
+## 4. 📊 Comparison Tables & Process Flowcharts
 - Present key differences, classifications, or formula summaries in clean **Markdown Tables (Columns)**.
 - Present step-by-step mechanisms, derivations, or pathways as clean **Arrow Flowcharts** (`Step 1 ➔ Step 2 ➔ Step 3`).
 
-## 4. ⚡ Quick Summary & Revision Capsule
+## 5. ⚡ Quick Summary & Revision Capsule
 - 6-8 ultra-crisp bullet points for rapid 2-minute revision before the exam.
 
-## 5. 🚨 Exam Traps & Real Previous Year Questions (PYQ Bank)
-- Top examiner traps, limiting cases, & NCERT exceptions for {effective_exam_label}.
-- {pyq_mandatory_rule}
+## 6. 🚨 Exam Traps & High-Yield PYQ Hotspots
+- Top examiner traps, limiting cases, & NCERT exceptions ('only', 'always', 'except') for {effective_exam_label}.
+- Highlight the top 5 most-repeated PYQ concepts from the last 15 years (NEVER invent fake year tags; use `[Verified PYQ Concept]` unless 100% certain of the exact year).
 
-## 6. 🏁 Finish
+## 7. 🏁 Finish
 - End with a crisp 2-line mastery verification checklist.
 
 MATH RULE: Use $ for inline math and $$ for block math. NEVER use \\( or \\).
 """
-    with st.spinner(f"🧠 Building Complete 6-Step Topper Notes for {effective_exam_label}..."):
+    with st.spinner(f"🧠 Building Complete 7-Step NCERT + Diagram Topper Notes for {effective_exam_label}..."):
         notes, err = generate_ai(prompt, temperature=0.2, max_tokens=8192)
         if notes:
-            if not re.search(r"##\s*6\.|🏁", notes):
+            if not re.search(r"##\s*7\.|🏁", notes):
                 cont_prompt = f"""
-The following topper notes were cut off before finishing all 6 sections.
-Continue seamlessly from the exact last line below and COMPLETE the remaining sections (up to `## 6. 🏁 Finish`, including Section 4 Summary and Section 5 Real PYQ Bank if missing). Do NOT repeat what is already written.
+The following topper notes were cut off before finishing all 7 sections.
+Continue seamlessly from the exact last line below and COMPLETE the remaining sections (up to `## 7. 🏁 Finish`). Do NOT repeat what is already written.
 {lang_rule}
 
 ALREADY WRITTEN NOTES (END PART):
@@ -721,22 +694,92 @@ ALREADY WRITTEN NOTES (END PART):
 
             st.session_state.study_notes = clean_math_formatting(notes)
             st.session_state.topic_context = source_text
-            st.success(f"✅ Complete {effective_exam_label} Topper Notes Ready!")
+            st.success(f"✅ Complete {effective_exam_label} Topper Notes (With NCERT Diagrams) Ready!")
         else:
             st.error(err)
 
 # ==========================================
-# 📖 DISPLAY CLEAN NOTES, EXPORT & 100% RELIABLE DOUBT SOLVER
+# 📖 DISPLAY NOTES, NCERT AUDIT BUTTON, 15-YR PYQ BANK & EXPORTS
 # ==========================================
 if st.session_state.study_notes:
+    full_combined_notes = st.session_state.study_notes
+    if st.session_state.audit_addon:
+        full_combined_notes += "\n\n---\n\n" + st.session_state.audit_addon
+
     st.markdown('<div class="auronix-notes-box">', unsafe_allow_html=True)
-    st.markdown(st.session_state.study_notes)
+    st.markdown(full_combined_notes)
     st.markdown('</div>', unsafe_allow_html=True)
 
+    # 🔍 ONE-TAP NCERT COMPLETENESS AUDIT & MISSING DIAGRAM FILLER
+    st.divider()
+    a1, a2 = st.columns(2)
+    with a1:
+        if st.button("🔍 Audit & Fill Missing NCERT Lines / Diagrams", use_container_width=True):
+            audit_prompt = f"""
+You are a strict NCERT Line-by-Line Auditor for {st.session_state.selected_exam}.
+{get_language_rule(st.session_state.selected_lang)}
+
+TASK:
+Scan the STUDY NOTES below against the official NCERT textbook for: {st.session_state.topic_context}.
+Find EVERY important missing NCERT point, hidden line, scientist name/year, numerical value, exception, OR missing NCERT Diagram/Figure label that was skipped or under-explained.
+
+OUTPUT FORMAT:
+## 🔍 NCERT Completeness Audit — Missing Points & Diagram Labels Added
+### 1. 🖼️ Missing / Elaborated NCERT Diagram Labels
+- Decode any skipped figures or missing labels cleanly.
+### 2. 📌 Missing Hidden NCERT Lines & Exceptions
+- Bullet points of exact NCERT facts that examiners turn into tricky questions.
+(If truly nothing is missing, state "✅ 100% NCERT Complete" and give 3 ultra-rare ranker traps.)
+
+EXISTING STUDY NOTES:
+{st.session_state.study_notes[:12000]}
+"""
+            with st.spinner("🔍 Scanning notes against NCERT line-by-line & decoding missing diagrams..."):
+                addon, err = generate_ai(audit_prompt, temperature=0.15, max_tokens=4096)
+                if addon:
+                    st.session_state.audit_addon = clean_math_formatting(addon)
+                    st.rerun()
+                else:
+                    st.error(err)
+
+    with a2:
+        if st.button("📚 Generate True 15-Year PYQ Bank (15 Questions)", use_container_width=True):
+            pyq_prompt = f"""
+You are an authentic 15-Year PYQ Archivist for {st.session_state.selected_exam}.
+{get_language_rule(st.session_state.selected_lang)}
+
+STRICT AUTHENTICITY RULES (100% MANDATORY):
+1. Generate **15 high-yield, authentic Previous Year Questions (PYQs)** strictly from the last 15 years (2011–2025) for: {st.session_state.topic_context}.
+2. ZERO OUTSIDE/RANDOM QUESTIONS: Every question MUST be an authentic exam PYQ or exact repeated PYQ concept from {st.session_state.selected_exam}.
+3. NO FAKE YEAR TAGS: Write exact year tags like `[NEET 2023]` or `[JEE Main 2022]` ONLY if 100% certain. Otherwise write `[Verified 15-Yr PYQ Concept]`.
+4. CLEAN VERTICAL FORMAT (MANDATORY):
+   - Write the Question on its own line.
+   - Put EVERY option on a NEW separate vertical line:
+     - **(A)** Option 1
+     - **(B)** Option 2
+     - **(C)** Option 3
+     - **(D)** Option 4
+   - Then write **✅ Answer & 1-Line NCERT/Concept Logic**.
+
+TOPIC CONTEXT:
+{st.session_state.topic_context}
+"""
+            with st.spinner("📚 Compiling 15 Authentic Last-15-Year PYQs..."):
+                pyq_res, err = generate_ai(pyq_prompt, temperature=0.15, max_tokens=6000)
+                if pyq_res:
+                    st.session_state.pyq_bank_output = clean_math_formatting(pyq_res)
+                else:
+                    st.error(err)
+
+    if st.session_state.pyq_bank_output:
+        with st.expander("📚 Dedicated 15-Year Authentic PYQ Bank (Tap to Expand/Collapse)", expanded=True):
+            st.markdown(st.session_state.pyq_bank_output)
+
+    # 📥 DOWNLOAD EXPORTS (INCLUDES AUDIT ADDON IF GENERATED)
     st.caption("💡 **For Exact PDF:** Download the **As-It-Is Calligraphy Sheet**, open it in Chrome/Brave, and tap **🖨️ Save as Exact PDF** — every formula, table, and font stays 100% identical!")
     dl1, dl2 = st.columns(2)
     with dl1:
-        calligraphy_html = build_as_it_is_calligraphy_html(st.session_state.study_notes, st.session_state.selected_exam)
+        calligraphy_html = build_as_it_is_calligraphy_html(full_combined_notes, st.session_state.selected_exam)
         st.download_button(
             "✨ Download As-It-Is Calligraphy PDF Sheet",
             data=calligraphy_html,
@@ -747,7 +790,7 @@ if st.session_state.study_notes:
     with dl2:
         if REPORTLAB_OK:
             try:
-                pdf_bytes = build_clean_pdf(st.session_state.study_notes, st.session_state.selected_exam)
+                pdf_bytes = build_clean_pdf(full_combined_notes, st.session_state.selected_exam)
                 st.download_button(
                     "📄 Quick Direct PDF (Plain Offline)",
                     data=pdf_bytes,
@@ -759,13 +802,13 @@ if st.session_state.study_notes:
                 st.warning(f"PDF build skipped: {e}")
 
     # ==========================================
-    # 🤖 100% RELIABLE AI DOUBT SOLVER (MOBILE-FIRST FORM)
+    # 🤖 100% RELIABLE AI DOUBT SOLVER
     # ==========================================
     st.divider()
     with st.expander("🤖 Auronix Precision Doubt Solver (Tap Here to Ask Any Doubt)", expanded=True):
         st.caption(f"🎯 Precision Mode Locked (`temp=0.05`) · Context: **{st.session_state.selected_exam}**")
         with st.form("auronix_doubt_form"):
-            doubt = st.text_input("Type your exact concept, formula, or PYQ doubt from these notes:", key="auronix_doubt_input")
+            doubt = st.text_input("Type your exact concept, diagram, formula, or PYQ doubt:", key="auronix_doubt_input")
             ask_clicked = st.form_submit_button("💡 Solve Doubt With Precision", use_container_width=True)
         if ask_clicked:
             if not doubt.strip():
@@ -775,8 +818,8 @@ if st.session_state.study_notes:
 You are a strict, 100% accurate academic doubt-solving mentor for {st.session_state.selected_exam}.
 {get_language_rule(st.session_state.selected_lang)}
 
-RULES (ZERO FLUCTUATION / ZERO GUESSING):
-1. Check the STUDY NOTES below for the exact concept/formula.
+RULES:
+1. Check the STUDY NOTES below for the exact concept/formula/diagram.
 2. Answer the student's doubt directly in 3 structured parts:
    - **🎯 Direct Answer:** (Exact, crisp 1-2 line answer)
    - **🧠 Step-by-Step Logic / Derivation:** (Clear reasoning with proper `$` math)
@@ -784,7 +827,7 @@ RULES (ZERO FLUCTUATION / ZERO GUESSING):
 3. Maintain a serious, encouraging mentor tone.
 
 STUDY NOTES:
-{st.session_state.study_notes[:12000]}
+{full_combined_notes[:12000]}
 
 STUDENT DOUBT:
 {doubt.strip()}
@@ -799,132 +842,197 @@ STUDENT DOUBT:
             st.success(st.session_state.doubt_answer)
 
     # ==========================================
-    # 🧠 HARDCORE IN-CONTEXT PRACTICE TEST
+    # 🧠 LIVE INTERACTIVE AI MENTOR TEST (STRICT PYQ + VERTICAL OPTIONS + REAL-TIME POPUPS)
     # ==========================================
     st.divider()
-    st.markdown("### 🧠 Test Your Knowledge (Hardcore Exam Level · Strictly From Notes)")
-    st.caption(f"🎯 Locked to: **{st.session_state.selected_exam}** · **{st.session_state.selected_basis}**")
+    st.markdown("### 🧠 Live AI Mentor Test (Real-Time Feedback + Authentic PYQs)")
+    st.caption(f"🎯 Locked to: **{st.session_state.selected_exam}** · Horizontal Question · Vertical Options · Instant Mentor Pop-ups")
 
     q1, q2, q3 = st.columns(3)
     with q1:
         num_q = st.selectbox("Questions", [5, 10, 15, 20], index=1)
     with q2:
-        diff_level = st.selectbox("Difficulty", ["Hard / Exam Ranker", "Exam Standard", "Mixed PYQ Style"])
+        diff_level = st.selectbox("Source & Level", ["Strict 15-Yr PYQs Only", "Hard / Exam Ranker PYQs", "Mixed NCERT + PYQ"])
     with q3:
-        test_format = st.selectbox("Format", ["Interactive MCQs", "Subjective Q&A (Boards/Written)"])
+        test_format = st.selectbox("Format", ["Interactive Live Mentor MCQs", "Subjective Q&A (Boards/Written)"])
 
-    if st.button("🚀 Generate Hardcore Test From These Notes", use_container_width=True):
-        for state_key in list(st.session_state.keys()):
-            if state_key.startswith("auronix_q_"):
-                del st.session_state[state_key]
-        st.session_state.quiz_data = None
-        st.session_state.quiz_submitted = False
+    if st.button("🚀 Start Live AI Mentor Test", use_container_width=True):
+        reset_live_quiz()
         st.session_state.qa_output = ""
         active_lang_rule = get_language_rule(st.session_state.selected_lang)
 
-        if test_format == "Interactive MCQs":
+        if test_format == "Interactive Live Mentor MCQs":
             qprompt = f"""
-You MUST create {num_q} CHALLENGING, RANKER-LEVEL exam MCQs STRICTLY AND EXCLUSIVELY from the STUDY NOTES provided below.
+You MUST create {num_q} AUTHENTIC, EXAM-GRADE MCQs STRICTLY based on Last 15 Years PYQs and the STUDY NOTES below for {st.session_state.selected_exam} ({diff_level}).
 
 {active_lang_rule}
 
-CRITICAL DIFFICULTY & QUALITY RULES:
-1. Every single question MUST test deep understanding, traps, formulas, or facts present in the STUDY NOTES below.
-2. Match the EXACT rigor of {st.session_state.selected_exam} ({diff_level}):
-   - If NEET: Include Multi-Statement ("How many of the following statements are correct?"), NCERT Trap Assertion-Reason, and Match-the-Column MCQs.
-   - If JEE Advanced: Include brutal multi-concept analytical traps, limiting cases, and non-trivial numericals from the notes.
-   - If JEE Main: Include tricky conceptual & calculation-based PYQ-style MCQs from the notes.
-   - If Boards: Include CBSE Class 11/12 competency, case-based, and Assertion-Reason MCQs from the notes.
-3. Keep questions & options in clear exam-ready English, and write the "explanation" strictly following the language rule above.
-4. Return ONLY a valid JSON object with key "questions", a list of objects each having:
-   - "q": Question string
-   - "options": List of EXACTLY 4 option strings
-   - "answer": Exact string matching one of the 4 options
-   - "explanation": Step-by-step explanation referencing the notes
+CRITICAL RULES:
+1. NO RANDOM OUTSIDE QUESTIONS: Every question MUST be an authentic PYQ or direct NCERT/PYQ concept from the chapter.
+2. NEVER mix options into the question text. Keep the question clean and put the 4 options ONLY in the "options" array.
+3. Do NOT prefix options with (A), (B), (C), (D) inside the JSON — the UI will automatically add clean vertical (A)-(D) labels.
+4. Keep questions & options in clear exam-ready English, and write "explanation" strictly following the language rule above.
+5. Return ONLY a valid JSON object with key "questions", a list of objects each having:
+   - "q": Clean question string (include `[PYQ]` or exact year tag ONLY if 100% certain)
+   - "options": List of EXACTLY 4 clean option strings
+   - "answer_index": Integer 0, 1, 2, or 3 corresponding to the correct option in "options"
+   - "explanation": Crisp 2-3 line step-by-step logic referencing NCERT/concept
 
-STUDY NOTES:
-{st.session_state.study_notes[:12000]}
+STUDY NOTES & TOPIC:
+{st.session_state.topic_context}
+{full_combined_notes[:11000]}
 """
-            with st.spinner(f"Preparing {num_q} hardcore {st.session_state.selected_exam} MCQs..."):
-                raw, err = generate_ai(qprompt, json_mode=True, temperature=0.2, max_tokens=6000)
+            with st.spinner(f"Preparing {num_q} authentic {st.session_state.selected_exam} PYQ MCQs..."):
+                raw, err = generate_ai(qprompt, json_mode=True, temperature=0.2, max_tokens=6500)
             if raw:
                 try:
                     clean_raw = re.sub(r"```(?:json)?|```", "", raw).strip()
                     start, end = clean_raw.find("{"), clean_raw.rfind("}")
                     obj = json.loads(clean_raw[start:end+1])
-                    valid = [
-                        item for item in obj.get("questions", [])
-                        if isinstance(item.get("options"), list) and len(item["options"]) == 4 and item.get("q")
-                    ]
-                    st.session_state.quiz_data = valid
+                    valid = []
+                    for item in obj.get("questions", []):
+                        opts = item.get("options", [])
+                        if isinstance(opts, list) and len(opts) == 4 and item.get("q"):
+                            ans_idx = item.get("answer_index")
+                            if not isinstance(ans_idx, int) or ans_idx not in (0, 1, 2, 3):
+                                ans_str = str(item.get("answer", ""))
+                                ans_idx = opts.index(ans_str) if ans_str in opts else 0
+                            valid.append({
+                                "q": clean_math_formatting(str(item["q"])),
+                                "options": [clean_math_formatting(str(o)) for o in opts],
+                                "answer_index": ans_idx,
+                                "explanation": clean_math_formatting(str(item.get("explanation", "")))
+                            })
+                    if valid:
+                        st.session_state.quiz_data = valid
+                        st.rerun()
+                    else:
+                        st.error("No valid MCQs parsed. Please tap Start Live Test once more.")
                 except Exception:
-                    st.error("Invalid quiz format returned by AI. Please tap Generate Test once more.")
+                    st.error("Invalid quiz format returned by AI. Please tap Start Live Test once more.")
             else:
                 st.error(err)
         else:
             qprompt = f"""
-Create {num_q} high-standard subjective exam questions (Short Answer, Derivations, Case-Study & Long Answer) with step-by-step Marking Scheme answers STRICTLY from the STUDY NOTES below.
+Create {num_q} high-standard subjective exam PYQs (Short Answer, Derivations, Case-Study & Long Answer) with step-by-step Marking Scheme answers STRICTLY from the STUDY NOTES below.
 Target Level: {st.session_state.selected_exam} ({diff_level}).
 {active_lang_rule}
 
 STUDY NOTES:
-{st.session_state.study_notes[:12000]}
+{full_combined_notes[:12000]}
 """
-            with st.spinner("Preparing written exam questions from your notes..."):
+            with st.spinner("Preparing written exam questions..."):
                 answer, err = generate_ai(qprompt, temperature=0.2, max_tokens=6000)
             if answer:
                 st.session_state.qa_output = clean_math_formatting(answer)
 
+    # 🎯 QUESTION-BY-QUESTION LIVE MENTOR INTERFACE
     if st.session_state.quiz_data:
-        st.markdown(f"#### 📝 Live Exam Test · {len(st.session_state.quiz_data)} Questions")
+        total_q = len(st.session_state.quiz_data)
         is_competitive = ("NEET" in st.session_state.selected_exam) or ("JEE" in st.session_state.selected_exam)
-        marks_per_correct = 4 if is_competitive else 1
-        marks_per_wrong = 1 if is_competitive else 0
+        marks_right = 4 if is_competitive else 1
+        marks_wrong = 1 if is_competitive else 0
 
-        with st.form("auronix_quiz_form"):
-            for idx, item in enumerate(st.session_state.quiz_data):
-                q_text = clean_math_formatting(str(item["q"]))
-                st.markdown(f"**Q{idx + 1}. {q_text}**")
-                clean_opts = [clean_math_formatting(str(opt)) for opt in item["options"]]
-                st.radio(
-                    f"Answer Q{idx + 1}",
-                    clean_opts,
-                    key=f"auronix_q_{idx}",
-                    index=None,
-                    label_visibility="collapsed"
-                )
-                st.write("")
-            submitted = st.form_submit_button("📊 Submit & Check Score", use_container_width=True)
+        # Live Score & Streak Bar
+        m1, m2, m3, m4 = st.columns(4)
+        m1.metric("📍 Question", f"{min(st.session_state.quiz_idx + 1, total_q)} / {total_q}")
+        m2.metric("🏆 Live Score", f"{st.session_state.quiz_score}")
+        m3.metric("✅ Correct", f"{st.session_state.quiz_correct}")
+        m4.metric("🔥 Streak", f"{st.session_state.quiz_streak}")
 
-        if submitted:
-            correct = wrong = attempted = 0
-            for idx, item in enumerate(st.session_state.quiz_data):
-                chosen = st.session_state.get(f"auronix_q_{idx}")
-                clean_ans = clean_math_formatting(str(item["answer"]))
-                if chosen:
-                    attempted += 1
-                    if chosen == clean_ans:
-                        correct += 1
+        if not st.session_state.quiz_finished:
+            curr = st.session_state.quiz_data[st.session_state.quiz_idx]
+            labels = ["(A)", "(B)", "(C)", "(D)"]
+            formatted_opts = [f"{labels[i]}  {curr['options'][i]}" for i in range(4)]
+
+            # Clean Horizontal Question Box
+            st.markdown(f'<div class="q-box"><b>Q{st.session_state.quiz_idx + 1}.</b> {curr["q"]}</div>', unsafe_allow_html=True)
+
+            # Strictly Vertical Options (horizontal=False)
+            selected_opt = st.radio(
+                "Select your answer:",
+                formatted_opts,
+                index=None,
+                horizontal=False,
+                disabled=st.session_state.quiz_checked,
+                key=f"live_radio_{st.session_state.quiz_idx}"
+            )
+
+            if not st.session_state.quiz_checked:
+                if st.button("✅ Check Answer With Auronix Mentor", use_container_width=True):
+                    if selected_opt is None:
+                        st.warning("⚠️ Pehle ek option select toh kar mere sher!")
                     else:
-                        wrong += 1
+                        chosen_idx = formatted_opts.index(selected_opt)
+                        is_right = (chosen_idx == curr["answer_index"])
+                        st.session_state.quiz_checked = True
+                        st.session_state.quiz_chosen = chosen_idx
+                        st.session_state.quiz_is_right = is_right
 
-            raw_score = correct * marks_per_correct - wrong * marks_per_wrong
-            max_score = len(st.session_state.quiz_data) * marks_per_correct
-            st.session_state.quiz_submitted = True
-            st.success(f"🏆 Score: {raw_score} / {max_score} · (Correct: {correct} | Wrong: {wrong} | Unattempted: {len(st.session_state.quiz_data) - attempted})")
-
-            for idx, item in enumerate(st.session_state.quiz_data):
-                chosen = st.session_state.get(f"auronix_q_{idx}")
-                clean_ans = clean_math_formatting(str(item["answer"]))
-                if chosen == clean_ans:
-                    st.markdown(f"✅ **Q{idx+1}: Correct** — {clean_ans}")
+                        is_hinglish = "Hinglish" in st.session_state.selected_lang
+                        if is_right:
+                            st.session_state.quiz_score += marks_right
+                            st.session_state.quiz_correct += 1
+                            st.session_state.quiz_streak += 1
+                            msg = random.choice(CORRECT_REACTIONS_HINGLISH if is_hinglish else CORRECT_REACTIONS_ENG)
+                            st.session_state.quiz_reaction = msg
+                            st.toast(f"🔥 +{marks_right} Marks! Streak: {st.session_state.quiz_streak}", icon="🦁")
+                        else:
+                            st.session_state.quiz_score -= marks_wrong
+                            st.session_state.quiz_wrong += 1
+                            st.session_state.quiz_streak = 0
+                            msg = random.choice(WRONG_REACTIONS_HINGLISH if is_hinglish else WRONG_REACTIONS_ENG)
+                            st.session_state.quiz_reaction = msg
+                            st.toast(f"⚠️ -{marks_wrong} Marks! Trap Pakad Le!", icon="🧠")
+                        st.rerun()
+            else:
+                correct_label = formatted_opts[curr["answer_index"]]
+                if st.session_state.quiz_is_right:
+                    st.markdown(
+                        f'<div class="mentor-card-ok"><b>🦁 Auronix AI Mentor:</b> {st.session_state.quiz_reaction}<br><br>'
+                        f'<b>✅ Correct Option:</b> {correct_label}</div>',
+                        unsafe_allow_html=True
+                    )
                 else:
-                    st.markdown(f"❌ **Q{idx+1}:** Your answer: `{chosen or 'Not attempted'}` · **Correct:** `{clean_ans}`")
-                if item.get("explanation"):
-                    st.info("💡 **Solution:** " + clean_math_formatting(str(item["explanation"])))
+                    st.markdown(
+                        f'<div class="mentor-card-err"><b>🦁 Auronix AI Mentor:</b> {st.session_state.quiz_reaction}<br><br>'
+                        f'<b>✅ Correct Option:</b> {correct_label}</div>',
+                        unsafe_allow_html=True
+                    )
+                if curr["explanation"]:
+                    st.info("💡 **Concept Logic:** " + curr["explanation"])
+
+                if st.session_state.quiz_idx + 1 < total_q:
+                    if st.button("➡️ Next Question", use_container_width=True):
+                        st.session_state.quiz_idx += 1
+                        st.session_state.quiz_checked = False
+                        st.session_state.quiz_chosen = None
+                        st.rerun()
+                else:
+                    if st.button("🏁 Finish & See Final Report", use_container_width=True):
+                        st.session_state.quiz_finished = True
+                        st.rerun()
+        else:
+            max_score = total_q * marks_right
+            acc = round((st.session_state.quiz_correct / total_q) * 100, 1) if total_q else 0
+            st.balloons()
+            st.success(
+                f"🏆 **Test Complete!** Final Score: **{st.session_state.quiz_score} / {max_score}** · "
+                f"Accuracy: **{acc}%** · (✅ Correct: {st.session_state.quiz_correct} | ❌ Wrong: {st.session_state.quiz_wrong})"
+            )
+            if st.button("🔄 Retake Same Test", use_container_width=True):
+                st.session_state.quiz_idx = 0
+                st.session_state.quiz_checked = False
+                st.session_state.quiz_chosen = None
+                st.session_state.quiz_score = 0
+                st.session_state.quiz_correct = 0
+                st.session_state.quiz_wrong = 0
+                st.session_state.quiz_streak = 0
+                st.session_state.quiz_finished = False
+                st.rerun()
 
     if st.session_state.qa_output:
-        st.markdown("#### 📖 Subjective Questions & Marking Scheme")
+        st.markdown("#### 📖 Subjective PYQs & Marking Scheme")
         st.markdown(st.session_state.qa_output)
 
     # ==========================================
@@ -942,7 +1050,7 @@ Return JSON format EXACTLY like this:
 {{"cards": [{{"front": "Crisp question / term / formula prompt from notes", "back": "Crisp answer / trick from notes"}}]}}
 
 STUDY NOTES:
-{st.session_state.study_notes[:10000]}
+{full_combined_notes[:10000]}
 """
         with st.spinner("Making topic-locked flashcards from your notes..."):
             raw, err = generate_ai(f_prompt, json_mode=True, temperature=0.2, max_tokens=4096)
