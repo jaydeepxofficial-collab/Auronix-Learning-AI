@@ -1,10 +1,11 @@
-"""Auronix learningAI V4.3 (NCERT Diagram Decoder + 15-Yr PYQ Bank + Live AI Mentor Test)"""
+"""Auronix learningAI V4.4 (Real Labeled Diagrams + NCERT Audit Fix + 15-Yr PYQ Bank + Live AI Mentor Test)"""
 import json
 import os
 import re
 import html
 import random
 import urllib.request
+import urllib.parse
 from io import BytesIO
 import streamlit as st
 
@@ -34,7 +35,7 @@ try:
 except Exception:
     REPORTLAB_OK = False
 
-st.set_page_config(page_title="Auronix learningAI V4.3", page_icon="🦁", layout="centered")
+st.set_page_config(page_title="Auronix learningAI V4.4", page_icon="🦁", layout="centered")
 
 def get_secret(name: str) -> str:
     try:
@@ -126,10 +127,65 @@ div.stButton>button, div.stDownloadButton>button, div.stFormSubmitButton>button 
 st.markdown("""
 <div class="auronix-hero">
   <div class="auronix-title">🦁 Auronix learningAI</div>
-  <p style="color:#B0B8C4;font-size:15px;margin:8px 0 0">NCERT Diagram Decoder · True 15-Yr PYQ Bank · Live AI Mentor Test · Calligraphy Export</p>
-  <div class="auronix-badge">⚡ V4.3 Verified Engine · Boards · JEE Main & Adv · NEET</div>
+  <p style="color:#B0B8C4;font-size:15px;margin:8px 0 0">Real Labeled Diagrams · NCERT Decoder · True 15-Yr PYQ Bank · Live AI Mentor Test</p>
+  <div class="auronix-badge">⚡ V4.4 Verified Engine · Boards · JEE Main & Adv · NEET</div>
 </div>
 """, unsafe_allow_html=True)
+
+# ==========================================
+# 🖼️ WIKIMEDIA COMMONS REAL LABELED DIAGRAM FETCHER (100% FREE)
+# ==========================================
+def fetch_wikimedia_diagram(query: str, max_results: int = 1):
+    """Fetches real, well-labeled open-source scientific diagrams from Wikimedia Commons."""
+    results = []
+    try:
+        search_q = urllib.parse.quote(f"{query} diagram")
+        url = (
+            "https://commons.wikimedia.org/w/api.php?"
+            f"action=query&generator=search&gsrsearch={search_q}&gsrnamespace=6"
+            f"&gsrlimit={max_results + 4}&prop=imageinfo&iiprop=url|mime&iiurlwidth=900&format=json"
+        )
+        req = urllib.request.Request(
+            url,
+            headers={"User-Agent": "AuronixLearningAI/4.4 (Educational Study Tool)"}
+        )
+        with urllib.request.urlopen(req, timeout=7) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        pages = data.get("query", {}).get("pages", {})
+        for _, p in pages.items():
+            title = p.get("title", "").replace("File:", "")
+            info_list = p.get("imageinfo", [])
+            if not info_list:
+                continue
+            info = info_list[0]
+            mime = info.get("mime", "")
+            if not any(m in mime for m in ("image/png", "image/jpeg", "image/svg")):
+                continue
+            img_url = info.get("thumburl") or info.get("url")
+            if img_url:
+                clean_caption = re.sub(r"\.[a-zA-Z0-9]+$", "", title).replace("_", " ")
+                results.append({"title": query, "caption": clean_caption, "url": img_url})
+                if len(results) >= max_results:
+                    break
+    except Exception:
+        pass
+    return results
+
+def extract_diagram_topics_from_notes(notes_text: str, fallback_topic: str):
+    """Extracts clean diagram names from Section 3 of the notes."""
+    matches = re.findall(r"###\s*(?:🖼️\s*)?(?:Diagram\s*:\s*)?([^\n]+)", notes_text)
+    diagram_names = []
+    for m in matches:
+        clean = re.sub(r"[#*`🖼️📌🧠📊⚡🚨🏁]", "", m).strip()
+        if any(w in clean.lower() for w in ("diagram", "structure", "cell", "model", "cycle", "system", "circuit", "ray", "organ", "mitochondria", "chloroplast", "nucleus", "chromosome", "cilia", "centriole", "membrane", "heart", "nephron", "neuron")):
+            clean = re.sub(r"^Diagram\s*:\s*", "", clean, flags=re.I).strip()
+            if clean and clean not in diagram_names:
+                diagram_names.append(clean)
+    if not diagram_names and fallback_topic:
+        chap_match = re.search(r"Chapter:\s*([^|]+)", fallback_topic)
+        base = chap_match.group(1).strip() if chap_match else fallback_topic[:50]
+        diagram_names = [base]
+    return diagram_names[:4]
 
 # ==========================================
 # 💬 LIVE AI MENTOR REACTIONS BANK
@@ -217,6 +273,7 @@ def extract_youtube_lecture(yt_url: str, manual_notes_paste: str = ""):
 def clean_math_formatting(text: str) -> str:
     if not text:
         return ""
+    text = re.sub(r"<br\s*/?>", "\n", text, flags=re.IGNORECASE)
     return (
         text.replace("\\(", "$")
         .replace("\\)", "$")
@@ -379,7 +436,7 @@ def build_as_it_is_calligraphy_html(markdown_text: str, exam_title: str) -> byte
 def generate_ai(prompt: str, json_mode: bool = False, temperature: float = 0.2, max_tokens: int = 8192):
     errors = []
     sys_msg = (
-        "You are Auronix learningAI V4.3, India's premier Board, JEE Advanced, and NEET ranker-producing educator. "
+        "You are Auronix learningAI V4.4, India's premier Board, JEE Advanced, and NEET ranker-producing educator. "
         "Maintain an authoritative, serious, topper-handbook tone. Never truncate or leave sections incomplete. "
         "Strictly follow the user's requested language rule (Hinglish vs English). "
         "Use $ for inline math and $$ for block math. NEVER use \\( or \\) or \\[ or \\]."
@@ -465,6 +522,7 @@ EXAM_RIGOR_MAP = {
 # ==========================================
 DEFAULTS = {
     "study_notes": "",
+    "diagrams": [],
     "audit_addon": "",
     "pyq_bank_output": "",
     "topic_context": "",
@@ -538,7 +596,7 @@ with c3:
     output_type = st.selectbox(
         "3️⃣ What do you want?",
         [
-            "📚 Crisp 7-Step Topper Notes (With NCERT Diagrams)",
+            "📚 Crisp 7-Step Topper Notes (With Real Diagrams)",
             "⚡ Complete Formula, Reactions & Trick Sheet",
             "📖 Zero-to-Hero Deep Explanation"
         ]
@@ -572,7 +630,7 @@ if mode == "📝 Structured Topic Input":
         chapter_name = st.text_input("📖 Chapter Name (Required)", placeholder="e.g., Cell: The Unit of Life / Rotational Motion")
     specific_topic = st.text_input("🎯 Specific Topic (Optional — leave blank for full chapter)", placeholder="e.g., Mitochondria & Plastids / Moment of Inertia")
 
-    if st.button("✨ Generate Complete NCERT + Diagram Topper Notes", use_container_width=True):
+    if st.button("✨ Generate Complete NCERT + Real Diagram Notes", use_container_width=True):
         if not chapter_name.strip():
             st.warning("⚠️ Please enter the Chapter Name first!")
         else:
@@ -599,10 +657,11 @@ elif mode == "🔗 YouTube Lecture Link":
                 source_text = extracted
 
 # ==========================================
-# 🧠 ZERO-SKIP 7-STEP TOPPER NOTE GENERATOR (WITH NCERT DIAGRAM DECODER)
+# 🧠 ZERO-SKIP 7-STEP TOPPER NOTE GENERATOR (FIXED FIGURE RULE)
 # ==========================================
 if source_text:
     reset_live_quiz()
+    st.session_state.diagrams = []
     st.session_state.audit_addon = ""
     st.session_state.pyq_bank_output = ""
     st.session_state.qa_output = ""
@@ -623,10 +682,10 @@ if source_text:
     )
 
     prompt = f"""
-You are Auronix learningAI V4.3, India's premier ranker-producing educator.
+You are Auronix learningAI V4.4, India's premier ranker-producing educator.
 Write SERIOUS, EXAM-GRADE, TOPPER-HANDBOOK NOTES (no childish jokes or casual filler).
 CRITICAL COMPLETION RULE: You MUST complete ALL 7 SECTIONS cleanly from Section 1 through Section 7 without cutting off mid-sentence!
-ZERO-SKIP NCERT RULE: Do NOT skip any NCERT sub-heading, scientist name + year, numerical value/size, exception, or official NCERT Figure/Diagram.
+ZERO-SKIP NCERT RULE: Do NOT skip any NCERT sub-heading, scientist name + year, numerical value/size, exception, or official NCERT Diagram. Be 100% factually accurate to NCERT (never claim something is absent from NCERT if NCERT mentions it).
 
 {lang_rule}
 
@@ -654,14 +713,15 @@ STRICT 7-STEP TOPPER NOTES ARCHITECTURE (COMPLETE ALL 7 SECTIONS):
   - **💡 Logical Real-World Application:** A 100% scientifically accurate real-world physical/biological example.
   - **✍️ Solved Example:** A crisp exam-relevant numerical or conceptual example with step-by-step solution.
 
-## 3. 🖼️ NCERT Diagram & Figure Decoder (MANDATORY!)
-- Decode ALL important official NCERT Figures/Diagrams from this chapter/topic!
-- For EACH Figure include:
-  - **Figure Name & Structure Map:** Clean labeled Arrow/ASCII breakdown of EVERY NCERT label (e.g., `Outer Membrane ➔ Intermembrane Space ➔ Inner Membrane (Cristae) ➔ Matrix (70S Ribosome + Circular DNA)`).
+## 3. 🖼️ NCERT Diagram & Label Decoder (MANDATORY!)
+- Decode ALL important NCERT Diagrams from this chapter/topic!
+- STRICT FIGURE NUMBER RULE: NEVER guess or invent NCERT Figure numbers (do NOT write Fig 8.1, Fig 8.2, etc.). Use ONLY the exact scientific diagram name formatted strictly as: `### 🖼️ Diagram: [Exact Scientific Name]` (e.g., `### 🖼️ Diagram: Fluid Mosaic Model of Plasma Membrane`, `### 🖼️ Diagram: Structure of Mitochondria`).
+- For EACH Diagram include:
+  - **Structure Map:** Clean labeled Arrow breakdown of EVERY NCERT label.
   - **🎯 Hidden Diagram Questions:** Exact label-based or structural trap questions asked directly from this diagram in {effective_exam_label}.
 
 ## 4. 📊 Comparison Tables & Process Flowcharts
-- Present key differences, classifications, or formula summaries in clean **Markdown Tables (Columns)**.
+- Present key differences, classifications, or formula summaries in clean **Markdown Tables (Columns)** (NEVER use `<br>` tags).
 - Present step-by-step mechanisms, derivations, or pathways as clean **Arrow Flowcharts** (`Step 1 ➔ Step 2 ➔ Step 3`).
 
 ## 5. ⚡ Quick Summary & Revision Capsule
@@ -674,15 +734,15 @@ STRICT 7-STEP TOPPER NOTES ARCHITECTURE (COMPLETE ALL 7 SECTIONS):
 ## 7. 🏁 Finish
 - End with a crisp 2-line mastery verification checklist.
 
-MATH RULE: Use $ for inline math and $$ for block math. NEVER use \\( or \\).
+MATH RULE: Use $ for inline math and $$ for block math. NEVER use \\( or \\). NEVER use HTML `<br>` tags anywhere.
 """
-    with st.spinner(f"🧠 Building Complete 7-Step NCERT + Diagram Topper Notes for {effective_exam_label}..."):
+    with st.spinner(f"🧠 Building Complete 7-Step NCERT Notes & Fetching Real Labeled Diagrams..."):
         notes, err = generate_ai(prompt, temperature=0.2, max_tokens=8192)
         if notes:
             if not re.search(r"##\s*7\.|🏁", notes):
                 cont_prompt = f"""
 The following topper notes were cut off before finishing all 7 sections.
-Continue seamlessly from the exact last line below and COMPLETE the remaining sections (up to `## 7. 🏁 Finish`). Do NOT repeat what is already written.
+Continue seamlessly from the exact last line below and COMPLETE the remaining sections (up to `## 7. 🏁 Finish`). Do NOT repeat what is already written. NEVER use `<br>` tags or fake Figure numbers.
 {lang_rule}
 
 ALREADY WRITTEN NOTES (END PART):
@@ -692,14 +752,26 @@ ALREADY WRITTEN NOTES (END PART):
                 if more_notes:
                     notes = notes.rstrip() + "\n\n" + more_notes.lstrip()
 
-            st.session_state.study_notes = clean_math_formatting(notes)
+            cleaned_notes = clean_math_formatting(notes)
+            st.session_state.study_notes = cleaned_notes
             st.session_state.topic_context = source_text
-            st.success(f"✅ Complete {effective_exam_label} Topper Notes (With NCERT Diagrams) Ready!")
+
+            # 🖼️ Auto-fetch real labeled diagrams from Wikimedia Commons
+            diag_topics = extract_diagram_topics_from_notes(cleaned_notes, source_text)
+            fetched_imgs = []
+            seen_urls = set()
+            for dt in diag_topics:
+                for img in fetch_wikimedia_diagram(dt, max_results=1):
+                    if img["url"] not in seen_urls:
+                        seen_urls.add(img["url"])
+                        fetched_imgs.append(img)
+            st.session_state.diagrams = fetched_imgs
+            st.success(f"✅ Complete {effective_exam_label} Topper Notes + {len(fetched_imgs)} Real Labeled Diagrams Ready!")
         else:
             st.error(err)
 
 # ==========================================
-# 📖 DISPLAY NOTES, NCERT AUDIT BUTTON, 15-YR PYQ BANK & EXPORTS
+# 📖 DISPLAY NOTES, REAL LABELED DIAGRAMS, AUDIT BUTTON, 15-YR PYQ BANK & EXPORTS
 # ==========================================
 if st.session_state.study_notes:
     full_combined_notes = st.session_state.study_notes
@@ -710,7 +782,41 @@ if st.session_state.study_notes:
     st.markdown(full_combined_notes)
     st.markdown('</div>', unsafe_allow_html=True)
 
-    # 🔍 ONE-TAP NCERT COMPLETENESS AUDIT & MISSING DIAGRAM FILLER
+    # 🖼️ REAL WELL-LABELED DIAGRAMS GALLERY (WIKIMEDIA COMMONS)
+    st.divider()
+    with st.expander("🖼️ Real Well-Labeled Diagrams (Textbook-Grade Visuals)", expanded=True):
+        if st.session_state.diagrams:
+            cols = st.columns(2)
+            for idx, d in enumerate(st.session_state.diagrams):
+                with cols[idx % 2]:
+                    st.image(d["url"], caption=f"📌 {d['title']} — ({d['caption']})", use_container_width=True)
+        else:
+            st.info("ℹ️ Auto-diagram not found for this specific title. Use the quick diagram search below!")
+
+        # Custom On-Demand Diagram Fetcher
+        ds1, ds2 = st.columns([3, 1])
+        with ds1:
+            custom_diag_q = st.text_input(
+                "🔍 Need another specific labeled diagram? (e.g., Fluid Mosaic Model, Mitochondria, Centriole)",
+                key="custom_diag_input"
+            )
+        with ds2:
+            st.write("")
+            st.write("")
+            if st.button("🖼️ Fetch", use_container_width=True):
+                if custom_diag_q.strip():
+                    with st.spinner("Fetching labeled diagram..."):
+                        new_imgs = fetch_wikimedia_diagram(custom_diag_q.strip(), max_results=2)
+                    if new_imgs:
+                        existing_urls = {x["url"] for x in st.session_state.diagrams}
+                        for ni in new_imgs:
+                            if ni["url"] not in existing_urls:
+                                st.session_state.diagrams.insert(0, ni)
+                        st.rerun()
+                    else:
+                        st.warning("⚠️ Is naam se labeled diagram nahi mila — thoda simple scientific name try kar (jaise 'Plant cell' ya 'Chloroplast').")
+
+    # 🔍 ONE-TAP NCERT COMPLETENESS AUDIT & 15-YR PYQ BANK
     st.divider()
     a1, a2 = st.columns(2)
     with a1:
@@ -721,15 +827,18 @@ You are a strict NCERT Line-by-Line Auditor for {st.session_state.selected_exam}
 
 TASK:
 Scan the STUDY NOTES below against the official NCERT textbook for: {st.session_state.topic_context}.
-Find EVERY important missing NCERT point, hidden line, scientist name/year, numerical value, exception, OR missing NCERT Diagram/Figure label that was skipped or under-explained.
+Find EVERY important missing NCERT point, hidden line, scientist name/year, numerical value, exception, OR missing NCERT Diagram label that was skipped or under-explained.
+
+STRICT FORMATTING RULES (MANDATORY):
+1. NEVER use Markdown tables and NEVER use HTML tags like `<br>`. Use ONLY clean headings and bullet points!
+2. NEVER guess or invent NCERT Figure numbers (like Fig 8.1, Fig 8.2). Use ONLY exact Diagram Names (e.g., `**Diagram: Plant Cell**`).
 
 OUTPUT FORMAT:
 ## 🔍 NCERT Completeness Audit — Missing Points & Diagram Labels Added
 ### 1. 🖼️ Missing / Elaborated NCERT Diagram Labels
-- Decode any skipped figures or missing labels cleanly.
+- **Diagram: [Exact Name]** — Missing labels & exact NCERT wording.
 ### 2. 📌 Missing Hidden NCERT Lines & Exceptions
-- Bullet points of exact NCERT facts that examiners turn into tricky questions.
-(If truly nothing is missing, state "✅ 100% NCERT Complete" and give 3 ultra-rare ranker traps.)
+- Clean bullet points of exact NCERT facts that examiners turn into tricky questions.
 
 EXISTING STUDY NOTES:
 {st.session_state.study_notes[:12000]}
@@ -775,7 +884,7 @@ TOPIC CONTEXT:
         with st.expander("📚 Dedicated 15-Year Authentic PYQ Bank (Tap to Expand/Collapse)", expanded=True):
             st.markdown(st.session_state.pyq_bank_output)
 
-    # 📥 DOWNLOAD EXPORTS (INCLUDES AUDIT ADDON IF GENERATED)
+    # 📥 DOWNLOAD EXPORTS
     st.caption("💡 **For Exact PDF:** Download the **As-It-Is Calligraphy Sheet**, open it in Chrome/Brave, and tap **🖨️ Save as Exact PDF** — every formula, table, and font stays 100% identical!")
     dl1, dl2 = st.columns(2)
     with dl1:
@@ -842,7 +951,7 @@ STUDENT DOUBT:
             st.success(st.session_state.doubt_answer)
 
     # ==========================================
-    # 🧠 LIVE INTERACTIVE AI MENTOR TEST (STRICT PYQ + VERTICAL OPTIONS + REAL-TIME POPUPS)
+    # 🧠 LIVE INTERACTIVE AI MENTOR TEST
     # ==========================================
     st.divider()
     st.markdown("### 🧠 Live AI Mentor Test (Real-Time Feedback + Authentic PYQs)")
@@ -933,7 +1042,6 @@ STUDY NOTES:
         marks_right = 4 if is_competitive else 1
         marks_wrong = 1 if is_competitive else 0
 
-        # Live Score & Streak Bar
         m1, m2, m3, m4 = st.columns(4)
         m1.metric("📍 Question", f"{min(st.session_state.quiz_idx + 1, total_q)} / {total_q}")
         m2.metric("🏆 Live Score", f"{st.session_state.quiz_score}")
@@ -945,10 +1053,8 @@ STUDY NOTES:
             labels = ["(A)", "(B)", "(C)", "(D)"]
             formatted_opts = [f"{labels[i]}  {curr['options'][i]}" for i in range(4)]
 
-            # Clean Horizontal Question Box
             st.markdown(f'<div class="q-box"><b>Q{st.session_state.quiz_idx + 1}.</b> {curr["q"]}</div>', unsafe_allow_html=True)
 
-            # Strictly Vertical Options (horizontal=False)
             selected_opt = st.radio(
                 "Select your answer:",
                 formatted_opts,
